@@ -45,6 +45,8 @@ To answer these questions, we split the mechanistic investigation into five stud
   1. **DINO `UnAligNet` drops specifically in `layer_11`:** Through `layer_10`, `UnAligNet` tracks `AligNet` closely (`46.3%` vs. `47.5%` Silhouette), then collapses at `layer_11` (`38.1%` Silhouette / `43.8%` Edge vs. `AligNet` `55.6%` / `66.9%` and `Base` `56.9%` / `67.5%`). Meanwhile, DINO `Base` peaks at `layer_11` (`47.2%` Shape Bias, `67.5%` Edge) before dropping in `pre_logits` (`40.3%` SB, `61.2%` Edge).
   2. **SigLIP's `AligNet` shift happens inside the final pooling head (`layer_11 → pre_logits`):** Through `layer_11`, `AligNet` and `UnAligNet` are nearly identical (`30.6%` vs. `30.0%` Silhouette; RSA `S−T` `-0.0496` vs. `-0.0383`). Both the `+12.5 pp` Silhouette jump (`76.9%` vs. `64.4%`) and the surge in RSA texture lift (`+0.1708` vs. `+0.0799`, driving `S−T` to `-0.1256`) emerge in `pre_logits`.
 
+![Layer-by-layer progression across depth](figures/geirhos_layer_progression.png)
+
 ---
 
 ## Study 2: Spatial Patch-Region Pooling — Boundary vs. Interior vs. Background (Completed, Job `7634469`)
@@ -81,6 +83,8 @@ To answer these questions, we split the mechanistic investigation into five stud
 | SigLIP | `layer_11` | AligNet | 51.3% / -0.0443 | 50.1% / -0.0443 | 37.3% / -0.0591 |
 
 - **Takeaway:** Foreground patches (`boundary` and `interior`) consistently outperform `background` on cue-conflict shape bias at `layer_9..11`, while `boundary` vs. `interior` differences are modest (`+0.8` to `+1.7 pp` in AligNet `layer_11`, and even smaller in RSA `S−T`) because late-layer self-attention mixes information across foreground patches. Neither family shifts spatial reliance selectively onto object boundaries after alignment.
+
+![Spatial patch-region progression](figures/geirhos_region_progression.png)
 
 ---
 
@@ -170,10 +174,14 @@ Fits mean and PCA strictly on clean `ImageNetV2` embeddings (with 5-fold CV for 
 
 ## Files & Commands
 
-- **GPU layer & patch extraction + analysis:** `src/human_alignment/geirhos_mechanistic.py`, `run_geirhos_mechanistic.sbatch`, `tests/test_geirhos_mechanistic.py`
+- **GPU layer & patch extraction + analysis + visualization:** `src/human_alignment/geirhos_mechanistic.py`, `src/human_alignment/geirhos_mechanistic_vis.py`, `run_geirhos_mechanistic.sbatch`, `tests/test_geirhos_mechanistic.py`
   ```bash
   .venv/bin/python -m unittest tests/test_geirhos_mechanistic.py -v
   sbatch --partition=coe-gpu --gres=gpu:h100:1 run_geirhos_mechanistic.sbatch
+  .venv/bin/python -m human_alignment.geirhos_mechanistic_vis \
+    --report outputs/geirhos_mechanistic/report.json \
+    --out outputs/geirhos_mechanistic/figures \
+    --also-copy-to experiments/figures
   ```
 - **CPU subspace, tracking & zero-training fixes:** `src/human_alignment/geirhos_subspace.py`, `tests/test_geirhos_subspace.py`
   ```bash

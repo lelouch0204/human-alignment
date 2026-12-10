@@ -11,6 +11,7 @@ import unittest
 
 import cv2
 import numpy as np
+from PIL import Image
 
 from human_alignment.geirhos_mechanistic import (
     LAYERS,
@@ -356,6 +357,20 @@ class TestMechanisticEndToEndAnalyze(unittest.TestCase):
             summary_text = summary_path.read_text(encoding="utf-8")
             self.assertIn("Spatial Region Probing", summary_text)
             self.assertIn("AligNet − UnAligNet Layerwise Deltas", summary_text)
+
+            from human_alignment.geirhos_mechanistic_vis import (
+                plot_layer_progression,
+                plot_region_progression,
+            )
+
+            fig_dir = out_dir / "figures"
+            layer_png = plot_layer_progression(report, fig_dir / "layers.png")
+            region_png = plot_region_progression(report, fig_dir / "regions.png")
+            for png in (layer_png, region_png):
+                self.assertTrue(png.is_file())
+                self.assertGreater(png.stat().st_size, 10_000)
+                with Image.open(png) as rendered:
+                    self.assertEqual(rendered.format, "PNG")
 
 
 if __name__ == "__main__":
